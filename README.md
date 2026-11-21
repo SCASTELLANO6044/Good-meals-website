@@ -1,108 +1,110 @@
 # Good Meals Website
 
-Promotional website for **Good Meals**, a chef-prepared meal subscription service.  
-The project combines a main landing page, individual meal pages, and a PHP endpoint for the contact form.
+The Good Meals site now runs on **Next.js 16.4.6 (Active LTS)**, **React 19.3.1**, TypeScript, and **Node.js 26.13.1 LTS**. It preserves the landing page, six meal pages, responsive styles, menu carousel and image viewer, and contact form. PHP is no longer required.
 
-## Features
+Versions were checked on November 21, 2026 against the npm registry, the [Next.js support policy](https://nextjs.org/support-policy), and the [Node.js release](https://nodejs.org/en/blog/release/v26.13.1). The runtime pin is in `.nvmrc`; `package-lock.json` records dependencies.
 
-- Landing page with hero, plans, FAQ, and contact sections.
-- Featured meal catalog loaded from `data.js`.
-- Individual meal detail pages in `/meals`.
-- Menu carousel with expanded image view.
-- Contact form connected to `api/contact.php`.
-- Entrance effects and animations that respect `prefers-reduced-motion`.
+## Run locally
 
-## Project Structure
+Install Node.js 26.13.1 (or a newer security patch in the 26 LTS line), then:
 
-- `index.html` - main page.
-- `styles.css` - global styles.
-- `app.js` - rendering, animations, and form logic.
-- `captcha.js` - automatic Cloudflare Turnstile verification for the contact form.
-- `data.js` - meal catalog and nutrition data.
-- `meals/` - detail pages for each dish.
-- `assets/` - images, logo, and visual assets.
-- `api/contact.php` - contact form endpoint.
-- `router.php` - PHP server router for local development.
+```sh
+npm ci
+npm run dev
+```
 
-## Requirements
+Open [localhost:3000](http://localhost:3000). Pages and the menu viewer work without email credentials. Configure the contact form below before testing delivery.
 
-- PHP 8 or newer.
-- A modern browser.
+For production:
 
-No Node.js dependencies are required to run the site, although `package.json` includes convenience start scripts.
-
-## Run Locally
-
-1. Open a terminal in the project folder.
-2. Run:
-
-```bash
+```sh
+npm run build
 npm start
 ```
 
-3. Open `http://localhost:4173`.
+`npm start` needs a completed build. To use another port, run `npm start -- --port 4173`.
 
-You can also use:
+## Structure
 
-```bash
-npm run serve
+- `app/page.tsx`: landing page with the original content and layout.
+- `app/layout.tsx`: document language, metadata, and shared styling.
+- `app/meals/[slug]/page.tsx`: statically generated meals with individual metadata; unknown meals return 404.
+- `app/api/contact/route.ts`: Node.js contact endpoint.
+- `components/`: header, meal cards, form, image viewer, and effects with cleanup on navigation.
+- `lib/meals.ts`: single source for meal content, nutrition, allergens, and images. Add a meal here to generate its page and card.
+- `lib/contact.ts`: validation, rate limits, Turnstile verification, and email composition.
+- `lib/turnstile.ts`: on-demand browser verification with a fresh token per submission.
+- `public/assets/`: original photos, menu images, and logos served at `/assets/...`.
+- `app/globals.css`: original responsive styles; content remains visible without JavaScript.
+
+Obsolete HTML files, browser globals, the PHP handler/router, and Apache configuration have been replaced. `/index.html` and `/meals/<slug>.html` permanently redirect to the new URLs. `/api/contact.php` is a compatibility rewrite to the Node endpoint, preserving POST bodies.
+
+The old newsletter widget had no subscription backend. Its footer action now links to the contact form instead of displaying a subscription confirmation without saving a subscription.
+
+## Contact form
+
+Copy `.env.example` to `.env.local` and fill in your settings. Next.js also loads an existing root `.env`, so existing business addresses and Turnstile keys can be retained. Hosting environment variables take precedence. Keep credentials out of version control; secrets never use a `NEXT_PUBLIC_` prefix.
+
+### Email
+
+Nodemailer with SMTP replaces PHP's `mail()`:
+
+```dotenv
+BUSINESS_EMAIL=info@goodmeals.es
+EMAIL_FROM="Good Meals <info@goodmeals.es>"
+MAIL_ENVELOPE_FROM=info@goodmeals.es
+SMTP_HOST=smtp.example.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-smtp-username
+SMTP_PASS=your-smtp-password
 ```
 
-Both commands start PHP's built-in server using `router.php`.
+Use the SMTP host and credentials supplied by your email service. Port 465 uses implicit TLS; for port 587 set `SMTP_SECURE=false` to use STARTTLS. TLS is required. Supply `SMTP_USER` and `SMTP_PASS` together; leave both empty only for a trusted relay supporting unauthenticated delivery. `MAIL_ENVELOPE_FROM` is optional.
 
-## How It Works
+The server sends the business message first, with the visitor's email as Reply-To, then sends a receipt. Business delivery failure returns an error. A receipt failure is logged without inviting a duplicate after the business message was accepted. HTML is escaped, errors do not expose credentials, and logs omit form contents.
 
-- `index.html` loads `data.js` and `app.js`.
-- `data.js` exposes the global `window.GOOD_MEALS` array.
-- `app.js` renders the cards, fills the detail pages, and handles the form.
-- `api/contact.php` validates submissions and responds with JSON.
+### Cloudflare Turnstile
 
-## Contact Form
-
-The form expects these fields:
-
-- `name`
-- `email`
-- `phone`
-- `message`
-- `cf-turnstile-response` (a fresh Cloudflare Turnstile token)
-
-The endpoint accepts `POST` requests with JSON or `application/x-www-form-urlencoded`, validates the data, and returns a JSON response with `ok`, `message`, and, if needed, `errors`.
-
-### Automatic bot verification
-
-The contact form uses Cloudflare Turnstile. Create a widget in the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile), select **Invisible** mode for verification without a checkbox, and allow each hostname serving the form (for example, `goodmeals.es`, `www.goodmeals.es`, and your hosting preview hostname, if used).
-
-Add the widget's keys to the hosting environment or the root `.env` file:
+Create an **Invisible** widget in the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile). Allow each hostname serving the form, including development and preview hostnames when needed:
 
 ```dotenv
 TURNSTILE_SITE_KEY=your-public-site-key
 TURNSTILE_SECRET_KEY=your-private-secret-key
+SITE_URL=https://goodmeals.es
+ALLOWED_ORIGINS=https://goodmeals.es,https://www.goodmeals.es
 ```
 
-Keep the secret key on the server. The browser requests the public site key with `POST /api/contact.php` and JSON `{"action":"captcha-config"}`, so CAPTCHA setup uses the same supported HTTP method as contact submissions. The configuration handler runs before form validation, rate limiting, or email delivery and uses `Cache-Control: no-store`. `GET /api/contact.php` remains available for deployment checks and older clients. The browser obtains a new token on each submission. The server validates it with Cloudflare before sending either email, and checks the token's `contact` action and hostname against the request hostname (`HTTP_HOST`, falling back to `SERVER_NAME`). PHP needs cURL or HTTPS stream support (`allow_url_fopen` with OpenSSL) and outbound HTTPS access to `challenges.cloudflare.com`.
+`GET /api/contact` and a JSON POST with `{"action":"captcha-config"}` return only the public key with `Cache-Control: no-store`, without consuming submission limits. Submissions require `name`, `email`, `phone`, `message`, and `cf-turnstile-response`. JSON and URL encoded bodies are supported with a 16 KiB limit and server-side field validation.
 
-Missing keys, missing or invalid tokens, and verification service failures block submission. Configure both keys before deploying this change. The form includes a Turnstile privacy disclosure; also reference the [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/) in your site's privacy policy, as required for invisible widgets.
+The server checks Turnstile's success flag, the `contact` action, and the request hostname before sending email. Missing keys/tokens, invalid verification, and service failures block delivery. Use a real development widget for end-to-end checks: dummy tokens do not satisfy production hostname/action checks. Automated tests mock verification and email and never send real messages.
 
-Cloudflare's invisible test site key `1x00000000000000000000BB` can exercise the browser widget. Its dummy server responses do not match this endpoint's production hostname/action checks, so use mocked Siteverify responses for successful server tests or a separate real widget registered to your development hostname. Never use test keys in production. See [Cloudflare's testing guide](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
+The form retains Cloudflare's privacy disclosure. Also retain the required disclosure in the site's privacy policy for invisible widgets.
 
-The footer newsletter form currently has no submission endpoint or subscription storage. Turnstile protects the working contact endpoint; a newsletter backend would need its own server verification when implemented.
+### Origins and rate limits
 
-### Uploading to PHP hosting
+Same-origin POSTs are accepted. `SITE_URL` and comma-separated `ALLOWED_ORIGINS` allow additional exact origins (scheme, hostname, and port). Requests without Origin still require validation and CAPTCHA.
 
-Upload `index.html`, `app.js`, `captcha.js`, `styles.css`, and **`api/contact.php` inside the `api` folder** together, replacing the existing files in the folder serving the website. Preserve the server's `.env` and its email and Turnstile keys. No Node.js installation or build is needed.
+```dotenv
+CONTACT_RATE_LIMIT_MAX=5
+CONTACT_RATE_LIMIT_WINDOW_MS=900000
+CONTACT_TRUST_PROXY=false
+```
 
-After uploading, open `https://your-domain/api/contact.php` in the browser. The updated PHP endpoint must return JSON with a `sitekey` field. A `405` response with `Metodo no permitido.` means the serving endpoint does not match this version: check that `api/contact.php` was replaced in the correct document root, and clear the hosting PHP OPcache if the old response persists. A `503` response means the keys are missing from the serving environment. Refresh the website to load the revised scripts before testing the form.
+A bounded in-memory store limits attempts per Node process. Requests share a conservative bucket by default, because Next.js route handlers cannot obtain a trustworthy socket address. Behind a trusted reverse proxy that **overwrites** `X-Forwarded-For`, set `CONTACT_TRUST_PROXY=true` for per-client limits. Do not enable this on a directly exposed server accepting arbitrary forwarding headers. Multiple instances or serverless deployments need a shared rate limiter; process-local limits reset on restart.
 
-The current PHP handler includes the response header `X-Good-Meals-Contact-Version: 20261024-3`, including when configuration is missing. Check this header in the browser's Network panel to confirm that the replacement PHP file is actually executing. If it is absent, the request is still reaching an older handler or a cached response.
+## Verification
 
-## Menu Content
+```sh
+npm run typecheck
+npm test
+npm run build
+```
 
-Each meal has its own page in `meals/` and its associated image in `assets/meals/`.  
-Nutrition details, ingredients, allergens, and heating instructions are managed from `data.js`.
+Tests cover configuration, invalid fields, body limits, origins, CAPTCHA failures, hostname/action checks, escaped email content, SMTP failures, limit expiry, and proxy trust. No external email or verification calls are made by tests.
 
-## Notes
+## Deployment
 
-- The site is intended to be served through PHP so routes and the contact form work correctly.
-- `router.php` blocks sensitive files such as `.env` and `package.json`.
-- If you add or change meals, update `data.js` and the relevant `meals/` HTML files.
+Use hosting that supports Next.js App Router and Node.js 26 LTS. Set the environment variables above, install with `npm ci`, build with `npm run build`, and start with `npm start` (managed Next.js platforms handle the start step). Configure your domain and reverse proxy to serve the app. `PORT` controls the production port.
+
+Contact submissions require a Node.js server. Uploading to the old PHP-only document root or using a static export will not run the API. Allow outbound HTTPS to `challenges.cloudflare.com` and SMTP to your email service. Keep `.env` files private and serve only Next.js routes and `public/` assets.
