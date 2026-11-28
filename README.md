@@ -1,12 +1,12 @@
 # Good Meals Website
 
-The Good Meals site now runs on **Next.js 16.4.6 (Active LTS)**, **React 19.3.1**, TypeScript, and **Node.js 26.13.1 LTS**. It preserves the landing page, six meal pages, responsive styles, menu carousel and image viewer, and contact form. PHP is no longer required.
+The Good Meals site runs on **Next.js 16.4.6 (Active LTS)**, **React 19.3.1**, TypeScript, and **Node.js 24.x LTS**, matching Hostinger's managed Node.js hosting. It preserves the landing page, six meal pages, responsive styles, menu carousel and image viewer, and contact form. PHP is no longer required.
 
-Versions were checked on November 21, 2026 against the npm registry, the [Next.js support policy](https://nextjs.org/support-policy), and the [Node.js release](https://nodejs.org/en/blog/release/v26.13.1). The runtime pin is in `.nvmrc`; `package-lock.json` records dependencies.
+Next.js and React versions were checked on November 21, 2026 against the npm registry and the [Next.js support policy](https://nextjs.org/support-policy). Node.js 24.x is selected for [Hostinger compatibility](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/), checked on November 28, 2026. `.nvmrc` selects the Node.js 24 release line; `package-lock.json` records dependencies.
 
 ## Run locally
 
-Install Node.js 26.13.1 (or a newer security patch in the 26 LTS line), then:
+Install the latest available Node.js 24.x security patch, then:
 
 ```sh
 npm ci
@@ -105,6 +105,8 @@ Tests cover configuration, invalid fields, body limits, origins, CAPTCHA failure
 
 ## Deployment
 
-Use hosting that supports Next.js App Router and Node.js 26 LTS. Set the environment variables above, install with `npm ci`, build with `npm run build`, and start with `npm start` (managed Next.js platforms handle the start step). Configure your domain and reverse proxy to serve the app. `PORT` controls the production port.
+Use hosting that supports Next.js App Router and Node.js 24.x LTS. Set the environment variables above, install with `npm ci`, build with `npm run build`, and start with `npm start` (managed Next.js platforms handle the start step). Configure your domain and reverse proxy to serve the app. `PORT` controls the production port.
+
+For Hostinger ZIP deployment, select the server-side **Next.js** framework preset and **Node.js 24.x**. Use `npm run build` as the build command and `npm start` as the start command when prompted. Upload the source archive with `package.json` at its root; Hostinger installs dependencies and creates the production build. Import the private `.env` through Hostinger's Environment Variables settings separately. Do not include `.env`, `node_modules`, `.next`, or Git history in the source ZIP.
 
 Contact submissions require a Node.js server. Uploading to the old PHP-only document root or using a static export will not run the API. Allow outbound HTTPS to `challenges.cloudflare.com` and SMTP to your email service. Keep `.env` files private and serve only Next.js routes and `public/` assets.
