@@ -1,9 +1,8 @@
-window.GOOD_MEALS = [
+export const meals = [
   {
     slug: "pollo-al-curry",
     name: "Pollo al curry",
-    crop: 0,
-    image: "assets/meals/pollo-al-curry.JPG",
+    image: "/assets/meals/pollo-al-curry.JPG",
     calories: 610,
     protein: "50g",
     carbs: "39g",
@@ -23,8 +22,7 @@ window.GOOD_MEALS = [
   {
     slug: "salmon-y-papas",
     name: "Salmón con papas",
-    crop: 0,
-    image: "assets/meals/salmon-y-papas.JPG",
+    image: "/assets/meals/salmon-y-papas.JPG",
     calories: 600,
     protein: "44g",
     carbs: "26g",
@@ -50,8 +48,7 @@ window.GOOD_MEALS = [
   {
     slug: "pasta-a-la-bolonesa-de-atun",
     name: "Pasta a la boloñesa de atún",
-    crop: 0,
-    image: "assets/meals/pasta-a-la-bolonesa-de-atun.JPG",
+    image: "/assets/meals/pasta-a-la-bolonesa-de-atun.JPG",
     calories: 540,
     protein: "58g",
     carbs: "37g",
@@ -77,8 +74,7 @@ window.GOOD_MEALS = [
   {
     slug: "merluza-y-brocoli",
     name: "Merluza y brócoli",
-    crop: 0,
-    image: "assets/meals/merluza-y-brocoli.JPG",
+    image: "/assets/meals/merluza-y-brocoli.JPG",
     calories: 360,
     protein: "42g",
     carbs: "7g",
@@ -104,8 +100,7 @@ window.GOOD_MEALS = [
   {
     slug: "ternera-molida-y-verduras",
     name: "Ternera molida y verduras",
-    crop: 0,
-    image: "assets/meals/ternera-molida-y-verduras.JPG",
+    image: "/assets/meals/ternera-molida-y-verduras.JPG",
     calories: 620,
     protein: "48g",
     carbs: "37g",
@@ -131,8 +126,7 @@ window.GOOD_MEALS = [
   {
     slug: "pollo-caprese",
     name: "Pollo Caprese",
-    crop: 0,
-    image: "assets/meals/pollo-caprese.JPG",
+    image: "/assets/meals/pollo-caprese.JPG",
     calories: 500,
     protein: "50g",
     carbs: "37g",
@@ -155,3 +149,5 @@ window.GOOD_MEALS = [
       "Calienta en microondas de 2 a 3 minutos.",
   },
 ];
+
+export type Meal = (typeof meals)[number];
