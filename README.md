@@ -33,6 +33,7 @@ npm start
 - `components/`: header, meal cards, form, image viewer, and effects with cleanup on navigation.
 - `lib/meals.ts`: single source for meal content, nutrition, allergens, and images. Add a meal here to generate its page and card.
 - `lib/contact.ts`: validation, rate limits, Turnstile verification, and email composition.
+- `lib/mail.ts`: local Sendmail delivery, with optional SMTP support.
 - `lib/turnstile.ts`: on-demand browser verification with a fresh token per submission.
 - `public/assets/`: original photos, menu images, and logos served at `/assets/...`.
 - `app/globals.css`: original responsive styles; content remains visible without JavaScript.
@@ -47,7 +48,11 @@ Copy `.env.example` to `.env.local` and fill in your settings. Next.js also load
 
 ### Email
 
-Nodemailer with SMTP replaces PHP's `mail()`:
+By default, Nodemailer sends through the hosting server's local **Sendmail** service, the same mechanism used by PHP's `mail()`. Retain the existing `BUSINESS_EMAIL`, `EMAIL_FROM`, and optional `MAIL_ENVELOPE_FROM`; no mailbox username or password is needed for this mode. The app checks standard Sendmail locations and the process `PATH`. An optional `SENDMAIL_PATH` can select another executable location.
+
+The Node.js hosting environment must expose an executable Sendmail service. A working PHP mail service on the previous hosting environment does not prove that it is accessible inside the new Node.js environment. If unavailable, the request returns an error and the runtime log states that Sendmail is inaccessible; it never claims delivery succeeded. Ask the host to confirm local-mail availability, retain a PHP-hosted mail endpoint, or use SMTP if the Node.js environment does not provide local mail.
+
+**Optional SMTP delivery:** setting `SMTP_HOST` selects SMTP instead of Sendmail:
 
 ```dotenv
 BUSINESS_EMAIL=info@goodmeals.es
@@ -60,7 +65,7 @@ SMTP_USER=your-smtp-username
 SMTP_PASS=your-smtp-password
 ```
 
-Use the SMTP host and credentials supplied by your email service. Port 465 uses implicit TLS; for port 587 set `SMTP_SECURE=false` to use STARTTLS. TLS is required. Supply `SMTP_USER` and `SMTP_PASS` together; leave both empty only for a trusted relay supporting unauthenticated delivery. `MAIL_ENVELOPE_FROM` is optional.
+For SMTP, use the host and credentials supplied by your email service. Port 465 uses implicit TLS; for port 587 set `SMTP_SECURE=false` to use STARTTLS. TLS is required. Supply `SMTP_USER` and `SMTP_PASS` together; leave both empty only for a trusted relay supporting unauthenticated delivery. SMTP failures do not retry through Sendmail, avoiding duplicate messages or hiding a broken SMTP configuration. `MAIL_ENVELOPE_FROM` is optional in either delivery mode.
 
 The server sends the business message first, with the visitor's email as Reply-To, then sends a receipt. Business delivery failure returns an error. A receipt failure is logged without inviting a duplicate after the business message was accepted. HTML is escaped, errors do not expose credentials, and logs omit form contents.
 
@@ -101,7 +106,7 @@ npm test
 npm run build
 ```
 
-Tests cover configuration, invalid fields, body limits, origins, CAPTCHA failures, hostname/action checks, escaped email content, SMTP failures, limit expiry, and proxy trust. No external email or verification calls are made by tests.
+Tests cover configuration, Sendmail discovery, optional SMTP selection, invalid fields, body limits, origins, CAPTCHA failures, hostname/action checks, escaped email content, delivery failures, limit expiry, and proxy trust. No external email or verification calls are made by tests.
 
 ## Deployment
 
@@ -109,4 +114,4 @@ Use hosting that supports Next.js App Router and Node.js 24.x LTS. Set the envir
 
 For Hostinger ZIP deployment, select the server-side **Next.js** framework preset and **Node.js 24.x**. Use `npm run build` as the build command and `npm start` as the start command when prompted. Upload the source archive with `package.json` at its root; Hostinger installs dependencies and creates the production build. Import the private `.env` through Hostinger's Environment Variables settings separately. Do not include `.env`, `node_modules`, `.next`, or Git history in the source ZIP.
 
-Contact submissions require a Node.js server. Uploading to the old PHP-only document root or using a static export will not run the API. Allow outbound HTTPS to `challenges.cloudflare.com` and SMTP to your email service. Keep `.env` files private and serve only Next.js routes and `public/` assets.
+Contact submissions require a Node.js server. Uploading to the old PHP-only document root or using a static export will not run the API. Allow outbound HTTPS to `challenges.cloudflare.com`, plus access to the local Sendmail executable or outbound SMTP for the selected delivery mode. Keep `.env` files private and serve only Next.js routes and `public/` assets.

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SendMailOptions } from "nodemailer";
+import { MailTransportUnavailableError } from "./mail.ts";
 
 type Environment = Record<string, string | undefined>;
 type Dependencies = {
@@ -134,10 +135,17 @@ export function createContactHandler({ env, fetch: fetcher, sendMail, now = Date
       const expectedHost = host(request.headers.get("host") || new URL(request.url).host);
       if (!verification.success || verification.action !== "contact" || host(verification.hostname || "") !== expectedHost || !expectedHost) throw new HttpError(403, invalidToken);
       const fromAddress = env.EMAIL_FROM?.match(/<([^<>]+)>/)?.[1] || env.EMAIL_FROM || "";
-      if (!env.SMTP_HOST || !emailPattern.test(env.BUSINESS_EMAIL || "") || !emailPattern.test(fromAddress) || /[\r\n]/.test(env.EMAIL_FROM || "") || (!!env.SMTP_USER !== !!env.SMTP_PASS) || (env.MAIL_ENVELOPE_FROM && !emailPattern.test(env.MAIL_ENVELOPE_FROM))) throw new HttpError(503, unavailable);
+      if (!emailPattern.test(env.BUSINESS_EMAIL || "") || !emailPattern.test(fromAddress) || /[\r\n]/.test(env.EMAIL_FROM || "") || (!!env.SMTP_USER !== !!env.SMTP_PASS) || (env.MAIL_ENVELOPE_FROM && !emailPattern.test(env.MAIL_ENVELOPE_FROM))) throw new HttpError(503, unavailable);
       const [business, confirmation] = buildEmails(submission, env, current);
       try { await sendMail(business); }
-      catch { console.error("Good Meals: business email delivery failed."); throw new HttpError(502, "No pudimos enviar el mensaje ahora mismo. Inténtalo de nuevo en unos minutos."); }
+      catch (error) {
+        if (error instanceof MailTransportUnavailableError) {
+          console.error(error.message);
+          throw new HttpError(503, unavailable);
+        }
+        console.error("Good Meals: business email delivery failed.");
+        throw new HttpError(502, "No pudimos enviar el mensaje ahora mismo. Inténtalo de nuevo en unos minutos.");
+      }
       // Once the business received the request, don't invite duplicate submissions if the receipt fails.
       try { await sendMail(confirmation); }
       catch { console.error("Good Meals: confirmation email delivery failed."); }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createContactHandler } from "../lib/contact.ts";
+import { MailTransportUnavailableError } from "../lib/mail.ts";
 import type { SendMailOptions } from "nodemailer";
 
 const config = {
@@ -14,7 +15,7 @@ function request(body: unknown = valid, headers: Record<string, string> = {}) {
     method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
   });
 }
-function setup(options: { env?: Record<string, string | undefined>; verification?: unknown; fetchError?: boolean; failMail?: number } = {}) {
+function setup(options: { env?: Record<string, string | undefined>; verification?: unknown; fetchError?: boolean; failMail?: number; mailError?: Error } = {}) {
   const sent: SendMailOptions[] = [];
   let verifications = 0;
   let time = 100000;
@@ -25,7 +26,7 @@ function setup(options: { env?: Record<string, string | undefined>; verification
       if (options.fetchError) throw new Error("offline");
       return Response.json(options.verification ?? { success: true, hostname: "goodmeals.example", action: "contact" });
     }) as typeof fetch,
-    sendMail: async mail => { sent.push(mail); if (sent.length === options.failMail) throw new Error("SMTP failed"); },
+    sendMail: async mail => { if (options.mailError) throw options.mailError; sent.push(mail); if (sent.length === options.failMail) throw new Error("Mail delivery failed"); },
   });
   return { handler, sent, verifications: () => verifications, advance: (ms: number) => { time += ms; } };
 }
@@ -86,11 +87,30 @@ test("URL encoded form submissions remain supported", async () => {
   assert.equal(s.sent.length, 2);
 });
 test("missing configuration fails closed", async () => {
-  for (const env of [{ TURNSTILE_SECRET_KEY: "" }, { SMTP_HOST: "" }, { EMAIL_FROM: "invalid" }, { SMTP_USER: "user", SMTP_PASS: "" }]) {
+  for (const env of [{ TURNSTILE_SECRET_KEY: "" }, { BUSINESS_EMAIL: "" }, { EMAIL_FROM: "invalid" }, { SMTP_USER: "user", SMTP_PASS: "" }]) {
     const s = setup({ env });
     assert.equal((await s.handler(request())).status, 503);
     assert.equal(s.sent.length, 0);
   }
+});
+
+test("the existing email settings work without SMTP when local mail is available", async () => {
+  const s = setup({ env: { SMTP_HOST: undefined } });
+  const response = await s.handler(request());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).ok, true);
+  assert.equal(s.verifications(), 1);
+  assert.equal(s.sent.length, 2);
+});
+
+test("unavailable local mail returns an error instead of claiming success", async () => {
+  const s = setup({ env: { SMTP_HOST: undefined }, mailError: new MailTransportUnavailableError() });
+  const response = await s.handler(request());
+  assert.equal(response.status, 503);
+  const result = await response.json();
+  assert.equal(result.ok, false);
+  assert.doesNotMatch(result.message, /sendmail|executable/i);
+  assert.equal(s.sent.length, 0);
 });
 test("missing or oversized CAPTCHA tokens cannot send email", async () => {
   const s = setup();
