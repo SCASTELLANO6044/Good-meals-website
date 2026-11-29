@@ -1,14 +1,21 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getTurnstileToken } from "@/lib/turnstile";
+import { CONTACT_MESSAGE_MAX_LENGTH } from "@/lib/contact-message";
+import { usePlateInquiry } from "@/components/plate-inquiry-provider";
 
 export function ContactForm() {
+  const { message, setMessage } = usePlateInquiry();
   const captcha = useRef<HTMLDivElement>(null);
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    if (message && sent) { setSent(false); setStatus(""); }
+  }, [message, sent]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +39,7 @@ export function ContactForm() {
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.errors ? Object.values(result.errors).join(" ") : result.message || "No pudimos enviar el mensaje. Inténtalo de nuevo.");
       form.reset();
+      setMessage("");
       setSent(true);
       setStatus(result.message);
     } catch (error) {
@@ -59,7 +67,7 @@ export function ContactForm() {
     </div>
     <div className="field-row">
       <label htmlFor="contact-message">Mensaje <span>obligatorio</span></label>
-      <textarea id="contact-message" name="message" rows={6} minLength={10} maxLength={2000} required placeholder="Cuéntanos sobre tu plan ideal, dudas o necesidades dietéticas." />
+      <textarea id="contact-message" name="message" rows={6} minLength={10} maxLength={CONTACT_MESSAGE_MAX_LENGTH} required placeholder="Cuéntanos sobre tu plan ideal, dudas o necesidades dietéticas." value={message} onChange={event => setMessage(event.target.value)} />
     </div>
     <div ref={captcha} />
     <button className="button button--primary" type="submit" disabled={busy}>{busy ? "Enviando…" : sent ? "Mensaje enviado" : "Enviar mensaje"}</button>

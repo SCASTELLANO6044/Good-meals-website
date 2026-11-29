@@ -31,11 +31,15 @@ npm start
 - `app/meals/[slug]/page.tsx`: statically generated meals with individual metadata; unknown meals return 404.
 - `app/api/contact/route.ts`: Node.js contact endpoint.
 - `components/`: header, meal cards, form, image viewer, and effects with cleanup on navigation.
+- `components/meal-builder.tsx` and `meal-builder.css`: ingredient assembly at `/#kitchen`, with six recipe presets and a custom plate mode. Mouse/touch dragging places ingredients on the plate; click/keyboard controls, portion adjustments, reset, replay, and reduced-motion support are included. Calories, protein, carbohydrates, fat, and declared ingredient allergens follow the current portions. Custom combinations are exploratory and link to contact for availability, not an ordering flow.
+- `lib/meal-builder.ts`: the twelve ingredient portions, assumed blend compositions, preset layouts, and nutrition calculations. All builder values are estimates based on displayed cooked portions; they do not replace the original verified recipe totals in `lib/meals.ts`. `lib/nutrition-reference.json` contains the 18 relevant per-100-g records from the public USDA FoodData Central SR Legacy April 2018 CSV dataset, including source IDs. Oil is included in applicable assumed blends; cod is used as a white-fish proxy for hake. Replace assumptions with kitchen-approved portion specifications before treating builder values as product nutrition labels.
+- The builder's **Añadir plato al mensaje** button appends the selected ingredients, total grams, and portion counts to the editable contact message. A brief green confirmation with an animated checkmark keeps visitors at the builder; focus and scroll position remain in place. Existing text and additional distinct plates are preserved; duplicate clicks do not duplicate a summary. Empty plates are disabled, and a full message prompts the visitor to shorten it without truncating any text. Nothing is sent until the contact form is submitted.
 - `lib/meals.ts`: single source for meal content, nutrition, allergens, and images. Add a meal here to generate its page and card.
 - `lib/contact.ts`: validation, rate limits, Turnstile verification, and email composition.
 - `lib/mail.ts`: local Sendmail delivery, with optional SMTP support.
 - `lib/turnstile.ts`: on-demand browser verification with a fresh token per submission.
 - `public/assets/`: original photos, menu images, and logos served at `/assets/...`.
+- `public/assets/ingredients/meal-ingredients.webp`: generated illustrative ingredient cutouts in a transparent 4-column, 3-row atlas. These are animation artwork, not photographs of the delivered meals; the existing meal photos remain in the recipe picker and meal pages.
 - `app/globals.css`: original responsive styles; content remains visible without JavaScript.
 
 Obsolete HTML files, browser globals, the PHP handler/router, and Apache configuration have been replaced. `/index.html` and `/meals/<slug>.html` permanently redirect to the new URLs. `/api/contact.php` is a compatibility rewrite to the Node endpoint, preserving POST bodies.

@@ -1,0 +1,133 @@
+{
+  "source": "USDA FoodData Central, SR Legacy April 2018",
+  "url": "https://fdc.nal.usda.gov/download-datasets/",
+  "units": "Per 100 g edible portion; kcal and grams",
+  "foods": {
+    "168878": {
+      "description": "Rice, white, long-grain, regular, enriched, cooked",
+      "calories": 130.0,
+      "protein": 2.69,
+      "carbs": 28.17,
+      "fat": 0.28
+    },
+    "170093": {
+      "description": "Potatoes, baked, flesh and skin, without salt",
+      "calories": 93.0,
+      "protein": 2.5,
+      "carbs": 21.15,
+      "fat": 0.13
+    },
+    "169737": {
+      "description": "Pasta, cooked, enriched, without added salt",
+      "calories": 158.0,
+      "protein": 5.8,
+      "carbs": 30.86,
+      "fat": 0.93
+    },
+    "171477": {
+      "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+      "calories": 165.0,
+      "protein": 31.02,
+      "carbs": 0.0,
+      "fat": 3.57
+    },
+    "175168": {
+      "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+      "calories": 206.0,
+      "protein": 22.1,
+      "carbs": 0.0,
+      "fat": 12.35
+    },
+    "171956": {
+      "description": "Fish, cod, Atlantic, cooked, dry heat",
+      "calories": 105.0,
+      "protein": 22.83,
+      "carbs": 0.0,
+      "fat": 0.86
+    },
+    "171794": {
+      "description": "Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned",
+      "calories": 230.0,
+      "protein": 28.45,
+      "carbs": 0.0,
+      "fat": 12.04
+    },
+    "169967": {
+      "description": "Broccoli, cooked, boiled, drained, without salt",
+      "calories": 35.0,
+      "protein": 2.38,
+      "carbs": 7.18,
+      "fat": 0.41
+    },
+    "170110": {
+      "description": "Peppers, sweet, red, cooked, boiled, drained, without salt",
+      "calories": 28.0,
+      "protein": 0.92,
+      "carbs": 6.7,
+      "fat": 0.2
+    },
+    "170001": {
+      "description": "Onions, cooked, boiled, drained, without salt",
+      "calories": 44.0,
+      "protein": 1.36,
+      "carbs": 10.15,
+      "fat": 0.19
+    },
+    "170394": {
+      "description": "Carrots, cooked, boiled, drained, without salt",
+      "calories": 35.0,
+      "protein": 0.76,
+      "carbs": 8.22,
+      "fat": 0.18
+    },
+    "169292": {
+      "description": "Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt",
+      "calories": 15.0,
+      "protein": 1.14,
+      "carbs": 2.69,
+      "fat": 0.36
+    },
+    "170457": {
+      "description": "Tomatoes, red, ripe, raw, year round average",
+      "calories": 18.0,
+      "protein": 0.88,
+      "carbs": 3.89,
+      "fat": 0.2
+    },
+    "170859": {
+      "description": "Cream, fluid, heavy whipping",
+      "calories": 340.0,
+      "protein": 2.84,
+      "carbs": 2.84,
+      "fat": 36.08
+    },
+    "171265": {
+      "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "calories": 61.0,
+      "protein": 3.15,
+      "carbs": 4.8,
+      "fat": 3.25
+    },
+    "171413": {
+      "description": "Oil, olive, salad or cooking",
+      "calories": 884.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fat": 100.0
+    },
+    "173709": {
+      "description": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+      "calories": 86.0,
+      "protein": 19.44,
+      "carbs": 0.0,
+      "fat": 0.96
+    },
+    "170054": {
+      "description": "Tomato products, canned, sauce",
+      "calories": 24.0,
+      "protein": 1.2,
+      "carbs": 5.31,
+      "fat": 0.3
+    }
+  }
+}

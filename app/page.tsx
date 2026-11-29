@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/site-header";
 import { ContactForm } from "@/components/contact-form";
 import { MenuGallery } from "@/components/menu-gallery";
 import { PageEffects } from "@/components/page-effects";
+import { MealBuilder } from "@/components/meal-builder";
+import { PlateInquiryProvider } from "@/components/plate-inquiry-provider";
 
 export default function HomePage() {
   return (<>
@@ -11,6 +13,7 @@ export default function HomePage() {
 
   <SiteHeader />
 
+  <PlateInquiryProvider>
   <main>
     <section className="hero section-pad" id="top">
       <div className="hero__media" data-reveal>
@@ -28,7 +31,7 @@ export default function HomePage() {
           para días ocupados, hábitos saludables y cero complicaciones.</p>
         <div className="hero__actions">
           <a className="button button--primary" href="#plans">Comieza tu suscripción</a>
-          <a className="button button--secondary" href="#meals">Explorar Comidas</a>
+          <a className="button button--secondary" href="#kitchen">Descubre los ingredientes</a>
         </div>
         <div className="proof-row" aria-label="Good Meals highlights">
           <span>Aprobado por nutricionistas</span>
@@ -38,6 +41,8 @@ export default function HomePage() {
       </div>
       <div className="hero__word" aria-hidden="true">GOOD MEALS</div>
     </section>
+
+    <MealBuilder />
 
     <section className="intro-band" data-reveal>
       <div>
@@ -308,6 +313,7 @@ export default function HomePage() {
       <ContactForm />
     </section>
   </main>
+  </PlateInquiryProvider>
 
   <footer className="site-footer">
     <div className="footer-top">
