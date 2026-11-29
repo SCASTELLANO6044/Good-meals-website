@@ -6,6 +6,7 @@ import { MenuGallery } from "@/components/menu-gallery";
 import { PageEffects } from "@/components/page-effects";
 import { MealBuilder } from "@/components/meal-builder";
 import { PlateInquiryProvider } from "@/components/plate-inquiry-provider";
+import { HeroTray } from "@/components/hero-tray";
 
 export default function HomePage() {
   return (<>
@@ -15,31 +16,18 @@ export default function HomePage() {
 
   <PlateInquiryProvider>
   <main>
-    <section className="hero section-pad" id="top">
-      <div className="hero__media" data-reveal>
-        <div className="hero__image meal-photo" role="img" aria-label="Pollo al curry con arroz blanco en bandeja"
-          style={{ backgroundImage: "url(/assets/meals/hero_img.jpg)" }}></div>
-        <div className="hero__metric floating-card">
-          <span>Desde</span>
-          <strong>7€ por comida</strong>
+    <section className="hero hero--editorial" id="top">
+      <div className="hero__media">
+        <HeroTray src="/assets/hero/food-tray-pedestal-wide.webp" mobileSrc="/assets/hero/food-tray-pedestal.webp" alt="Bandeja de pollo con arroz, tomate y calabacín sobre un pedestal de piedra azul" brand="Good Meals." imageAspectRatio={16 / 9} />
+      </div>
+      <div className="hero__content">
+        <h1>Comida de chef.<br />Lista para ti.</h1>
+        <p className="hero__lede">Platos frescos por suscripción, entregados cada semana.</p>
+        <div className="hero__decision">
+          <a className="hero__cta" href="#plans">Ver los planes</a>
+          <span className="hero__price">Desde 7 € por comida.</span>
         </div>
       </div>
-      <div className="hero__content" data-reveal>
-        <p className="eyebrow">Platos frescos por suscripción</p>
-        <h1>Netflix, pero para la comida.</h1>
-        <p className="hero__lede">Suscríbete una vez, elige tu menú semanal, y recibe comidas hechas por chefs, diseñadas
-          para días ocupados, hábitos saludables y cero complicaciones.</p>
-        <div className="hero__actions">
-          <a className="button button--primary" href="#plans">Comieza tu suscripción</a>
-          <a className="button button--secondary" href="#kitchen">Descubre los ingredientes</a>
-        </div>
-        <div className="proof-row" aria-label="Good Meals highlights">
-          <span>Aprobado por nutricionistas</span>
-          <span>Pausa en cualquier momento</span>
-          <span>Entregado en frío</span>
-        </div>
-      </div>
-      <div className="hero__word" aria-hidden="true">GOOD MEALS</div>
     </section>
 
     <MealBuilder />
