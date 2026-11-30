@@ -32,15 +32,6 @@ export default function HomePage() {
 
     <MealBuilder />
 
-    <section className="intro-band" data-reveal>
-      <div>
-        <p className="eyebrow">Una forma más tranquila de comer bien</p>
-        <h2>Platos frescos semanales, gestionados en minutos.</h2>
-      </div>
-      <p>Good Meals trae la simplicidad de suscripción de tu servicio de streaming favorito a la parte de la vida que
-        generalmente roba el tiempo: decidir qué cocinar.</p>
-    </section>
-
     <section className="section-pad" id="how">
       <div className="section-heading" data-reveal>
         <p className="eyebrow">Cómo funciona</p>
